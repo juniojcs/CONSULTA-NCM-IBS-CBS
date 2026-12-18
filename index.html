@@ -19,7 +19,7 @@ input{width:100%;font-size:1.3rem;padding:14px 16px;border-radius:12px;border:2p
 input:focus{border-color:var(--ac)}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-top:14px}
 .badge{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:700;font-size:.92rem}
-.zero{background:var(--zerobg);color:var(--zero)}.std{background:var(--stdbg);color:var(--std)}.wr{background:var(--wrbg);color:var(--wr)}
+.zero{background:var(--zerobg);color:var(--zero)}.std{background:var(--stdbg);color:var(--std)}.wr{background:var(--wrbg);color:var(--wr)} .is{background:#fde4e4;color:#8a1f1f} @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .is{background:#3a1717;color:#f3b4b4}} :root[data-theme="dark"] .is{background:#3a1717;color:#f3b4b4}
 .big{font-size:1.12rem;font-weight:650;margin:10px 0 2px}
 .mut{color:var(--mut);font-size:.9rem}
 .note{margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--wrbg);color:var(--wr);font-size:.88rem}
@@ -37,7 +37,7 @@ input:focus{border-color:var(--ac)}
 <input id="q" autocomplete="off" placeholder="Ex.: 1006.30.11 ou café" autofocus>
 <div class="chips" id="chips"></div>
 <div id="out"></div>
-<p class="warn">Carregados: Anexos I, XII, XIII e XV (alíquota zero ou redução de 100%) e Anexos IV, V, VI, VII, VIII, IX, X e XI (redução de 60%), conforme o texto consolidado da LC 214/2025 com as LCs 227/2026 e 235/2026, conferido em 08/11/2026 no Buscador NCM. Ainda não carregados: Imposto Seletivo (XVII) e medicamentos (art. 146). NCM fora desta base não significa tributação integral. A lista é taxativa e tem condições e exceções no texto legal. Não substitui consulta contábil.</p>
+<p class="warn">Carregados: Anexos I, XII, XIII e XV (alíquota zero ou redução de 100%) e Anexos IV, V, VI, VII, VIII, IX, X e XI (redução de 60%), além do Imposto Seletivo (XVII) e dos medicamentos (arts. 133 e 146), conforme o texto consolidado da LC 214/2025 com as LCs 227/2026 e 235/2026, conferido em 08/11/2026 no Buscador NCM. Medicamentos: o Anexo XIV foi revogado pela LC 227/2026, então não há lista por NCM; a alíquota zero depende do registro na Anvisa e da finalidade (art. 146). Imposto Seletivo: só o enquadramento, sem alíquotas. NCM fora desta base não significa tributação integral. A lista é taxativa e tem condições e exceções no texto legal. Não substitui consulta contábil.</p>
 </main>
 <script>
 // Anexo I · art. 125. p = prefixos (só dígitos), x = exceções, c = condição legal, xn = texto das exceções.
@@ -412,13 +412,25 @@ const RIX=mkR(`1|Biofertilizantes|31010000
 21|Alho em pó, sal mineralizado, farinhas animais, gorduras e DL-metionina para ração|0210,0309,07129010,15,2501,25210000,293040
 35|Vinhaça|23033000,23032000`,"IX");
 G.IX={k:"wr",b:"Redução de 60%",l:"Anexo IX · art. 138 da LC 214/2025 · cClassTrib 200038 (CST 200)",e:"Paga 40% da alíquota padrão de IBS e CBS",c:"Só vale para o produto usado como insumo agropecuário ou aquícola (sementes, ração, fertilizante etc.), conforme a descrição do item, e registrado no Ministério da Agricultura quando exigido (art. 138, § 1º). Na venda entre contribuintes e a produtor rural há diferimento (cClassTrib 515001). Os itens 22 a 34 do anexo não têm NCM e não aparecem aqui."};
-const ALL=R.concat(R15,R7,R4,R5,R6,R8,R10,R11,R12,R13,RIX);
+const RMED=mkR(`1|Medicamentos registrados na Anvisa ou manipulados|3003,3004`,"Medicamentos");
+G.Medicamentos={k:"wr",b:"Redução de 60%",l:"Art. 133 da LC 214/2025 · cClassTrib 200032 (CST 200)",e:"Paga 40% da alíquota padrão, se registrado na Anvisa ou manipulado",c:"Não existe lista de NCM: o Anexo XIV foi revogado pela LC 227/2026. A alíquota zero (art. 146, cClassTrib 200009) depende do registro na Anvisa e da finalidade (doenças raras, negligenciadas, oncologia, diabetes, HIV e outras IST, cardiovasculares, Farmácia Popular) ou do comprador, com lista por ato conjunto a cada 120 dias. Sem registro na Anvisa, a tributação é integral."};
+const RIS=mkR(`1|Automóveis de passageiros|8703
+2|Veículos de carga (picapes e utilitários), exceto caminhões|870421,870431,87044100,87045100,87046000,87049000
+3|Aeronaves (exceto 8802.60.00)|880211,880212,880220,880230,880240
+4|Embarcações de recreio a motor|89033
+5|Cigarros e cigarrilhas|240210,240220
+6|Demais produtos fumígenos|2401,2403,2404
+7|Bebidas alcoólicas|2203,2204,2205,2206,2208
+8|Bebidas açucaradas|22021000
+9|Bens minerais (minério de ferro, petróleo, gás natural e carvão)|2601,27090010,27111100,27112100`,"XVII");
+G.XVII={k:"is",b:"Imposto Seletivo",l:"Anexo XVII · art. 409 da LC 214/2025",e:"Monofásico (uma vez na cadeia) e somado ao IBS e à CBS",c:"Veículos excluem caminhões e os de uso operacional das Forças Armadas e da segurança pública. Alíquotas de 2027 pela MP 1.399/2026 (ex.: 2,6% bebidas açucaradas, 4,2% cerveja, minérios 0% até 31/12/2027); confira o texto vigente. A numeração dos grupos é só organização do site."};
+const ALL=R.concat(R15,R7,R4,R5,R6,R8,R10,R11,R12,R13,RIX,RMED,RIS);
 const dg=s=>s.replace(/\D/g,"");
 const fmt=s=>{const d=dg(s);return d.length>6?d.slice(0,4)+"."+d.slice(4,6)+"."+d.slice(6):d.length>4?d.slice(0,4)+"."+d.slice(4):d};
 const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const q=document.getElementById("q"),out=document.getElementById("out");
 const covers=(r,d)=>r.p.some(p=>d.startsWith(p))&&!(r.x||[]).some(x=>d.startsWith(x));
-const card=(r,d)=>`<div class="card"><span class="badge ${G[r.g].k||"zero"}">${G[r.g].b}</span><div class="big">Anexo ${r.g} · item ${r.i} · ${r.n}</div><div class="mut">${d?"NCM "+fmt(d)+" · ":""}${G[r.g].e}</div><div class="mut" style="margin-top:6px">${G[r.g].l}</div>${r.c||G[r.g].c?`<div class="note">${r.c||G[r.g].c}</div>`:""}${r.xn&&(!d||d.length<8)?`<div class="note">${r.xn}</div>`:""}</div>`;
+const card=(r,d)=>`<div class="card"><span class="badge ${G[r.g].k||"zero"}">${G[r.g].b}</span><div class="big">${/^[IVX]+$/.test(r.g)?"Anexo ":""}${r.g} · item ${r.i} · ${r.n}</div><div class="mut">${d?"NCM "+fmt(d)+" · ":""}${G[r.g].e}</div><div class="mut" style="margin-top:6px">${G[r.g].l}</div>${r.c||G[r.g].c?`<div class="note">${r.c||G[r.g].c}</div>`:""}${r.xn&&(!d||d.length<8)?`<div class="note">${r.xn}</div>`:""}</div>`;
 function render(){
  const raw=q.value.trim(),d=dg(raw);
  if(!raw){out.innerHTML="";return}
@@ -434,9 +446,9 @@ function render(){
  const grp={};full.forEach(r=>(grp[r.g]=grp[r.g]||[]).push(r));
  Object.keys(grp).forEach(g=>{const a=grp[g];
   if(a.length==1){h+=card(a[0],d);return}
-  h+=`<div class="card"><span class="badge ${G[g].k||"zero"}">${G[g].b}</span><div class="big">Anexo ${g} · ${a.length} itens para este NCM</div><div class="mut">NCM ${fmt(d)} · ${G[g].e}</div><div class="mut" style="margin:6px 0">${G[g].l}</div>${a.map(r=>`<div style="margin-top:6px">• <b>Item ${r.i}</b> · ${r.n}${r.c?` <span class="mut">(${r.c})</span>`:""}</div>`).join("")}<div class="note">O NCM sozinho não basta: o item depende da descrição do produto.${G[g].c?" "+G[g].c:""}</div></div>`});
- if(part.length)h+=`<div class="card"><div class="mut">Códigos que começam com ${fmt(d)} e constam no Anexo I</div>${part.map(r=>`<div style="margin-top:10px"><b>Anexo ${r.g} · item ${r.i}</b> · ${r.n}<div class="codes">${r.p.filter(p=>p.startsWith(d)).map(p=>`<span class="cd" onclick="pick('${p}')">${fmt(p)}</span>`).join("")}</div></div>`).join("")}</div>`;
- if(!full.length&&!part.length)h+=`<div class="card"><span class="badge std">Não consta nos anexos carregados</span><div class="big">NCM ${fmt(d)}</div><div class="mut">Não está nos anexos carregados. Ainda pode ter redução ou alíquota zero em outro anexo (60%, saúde, medicamentos, insumos), que esta base ainda não cobre: confira o texto da lei.</div></div>`;
+  h+=`<div class="card"><span class="badge ${G[g].k||"zero"}">${G[g].b}</span><div class="big">${/^[IVX]+$/.test(g)?"Anexo ":""}${g} · ${a.length} itens para este NCM</div><div class="mut">NCM ${fmt(d)} · ${G[g].e}</div><div class="mut" style="margin:6px 0">${G[g].l}</div>${a.map(r=>`<div style="margin-top:6px">• <b>Item ${r.i}</b> · ${r.n}${r.c?` <span class="mut">(${r.c})</span>`:""}</div>`).join("")}<div class="note">O NCM sozinho não basta: o item depende da descrição do produto.${G[g].c?" "+G[g].c:""}</div></div>`});
+ if(part.length)h+=`<div class="card"><div class="mut">Códigos que começam com ${fmt(d)} e constam nos anexos carregados</div>${part.map(r=>`<div style="margin-top:10px"><b>${/^[IVX]+$/.test(r.g)?"Anexo ":""}${r.g} · item ${r.i}</b> · ${r.n}<div class="codes">${r.p.filter(p=>p.startsWith(d)).map(p=>`<span class="cd" onclick="pick('${p}')">${fmt(p)}</span>`).join("")}</div></div>`).join("")}</div>`;
+ if(!full.length&&!part.length)h+=`<div class="card"><span class="badge std">Não consta nos anexos carregados</span><div class="big">NCM ${fmt(d)}</div><div class="mut">Não está nos anexos carregados. Ainda pode ter redução ou alíquota zero fora dos anexos carregados (por exemplo, medicamentos pela finalidade do art. 146): confira o texto da lei.</div></div>`;
  out.innerHTML=h;
 }
 function pick(c){q.value=fmt(c);render()}
